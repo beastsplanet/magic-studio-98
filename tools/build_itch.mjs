@@ -55,15 +55,19 @@ for (const d of dirs) {
 
 function createZip(srcDir, dstZip) {
   if (process.platform === 'win32') {
-    execFileSync(
-      'powershell',
-      [
-        '-NoProfile',
-        '-Command',
-        `Compress-Archive -Path '${srcDir.replace(/'/g, "''")}\\*' -DestinationPath '${dstZip.replace(/'/g, "''")}' -Force`,
-      ],
-      { stdio: 'inherit' }
-    );
+    const srcEsc = srcDir.replace(/'/g, "''");
+    const dstEsc = dstZip.replace(/'/g, "''");
+    const psScript = [
+      'Add-Type -AssemblyName System.IO.Compression',
+      'Add-Type -AssemblyName System.IO.Compression.FileSystem',
+      `$src = [System.IO.Path]::GetFullPath('${srcEsc}')`,
+      `$dst = [System.IO.Path]::GetFullPath('${dstEsc}')`,
+      'if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force }',
+      "$base = $src.TrimEnd('\\', '/') + [System.IO.Path]::DirectorySeparatorChar",
+      '$zip = [System.IO.Compression.ZipFile]::Open($dst, [System.IO.Compression.ZipArchiveMode]::Create)',
+      "try { Get-ChildItem -LiteralPath $src -Recurse -File | ForEach-Object { $rel = $_.FullName.Substring($base.Length).Replace('\\', '/').TrimStart('/'); [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal) } } finally { if ($null -ne $zip) { $zip.Dispose() } }",
+    ].join('; ');
+    execFileSync('powershell', ['-NoProfile', '-Command', psScript], { stdio: 'inherit' });
   } else {
     execFileSync('zip', ['-r', '-q', dstZip, '.'], { cwd: srcDir, stdio: 'inherit' });
   }
