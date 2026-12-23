@@ -1,0 +1,25 @@
+{
+  "name": "threejs_magicstudio",
+  "version": "1.2.0",
+  "description": "Magic Studio 98 — Stylized 3D Spell Animation & Procedural Rock Asset Studio (DEXoART)",
+  "main": "index.js",
+  "scripts": {
+    "test": "node tools/bake.mjs --check",
+    "audit": "node tools/bake.mjs --check --audit",
+    "pack:itch": "node tools/build_itch.mjs"
+  },
+  "keywords": [
+    "threejs",
+    "animation",
+    "blender",
+    "gltf",
+    "pwa",
+    "procedural-assets"
+  ],
+  "author": "DEXoART <zbynekbal97@gmail.com>",
+  "license": "CC-BY-4.0",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "type": "module"
+}

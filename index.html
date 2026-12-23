@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000080" />
+  <meta name="description" content="Stylized 3D spell animation & procedural rock asset studio" />
+  <title>Magic Studio 98</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css?v=1.2.0" />
+  <script type="importmap">
+    {
+      "imports": {
+        "./src/arcaneFX.js": "./src/arcaneFX.js?v=1.2.0",
+        "./src/animations.js": "./src/animations.js?v=1.2.0",
+        "./src/casting.js": "./src/casting.js?v=1.2.0",
+        "./src/assets.js": "./src/assets.js?v=1.2.0",
+        "./src/characterLoader.js": "./src/characterLoader.js?v=1.2.0",
+        "three": "./vendor/three/build/three.module.js",
+        "three/examples/jsm/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app" class="win98-window">
+    <!-- Classic Windows 98 Title Bar -->
+    <header class="win98-titlebar">
+      <div class="titlebar-left">
+        <span class="titlebar-icon" aria-hidden="true">◆</span>
+        <h1>Magic Studio 98</h1>
+      </div>
+      <div class="titlebar-controls" aria-hidden="true">
+        <button class="win98-cap-btn" type="button" tabindex="-1">_</button>
+        <button class="win98-cap-btn" type="button" tabindex="-1">□</button>
+        <button class="win98-cap-btn close" type="button" tabindex="-1">×</button>
+      </div>
+    </header>
+
+    <!-- Classic Menu Bar -->
+    <nav class="win98-menubar" aria-label="Menu">
+      <button id="menu-anim" class="menu-item menu-btn active" type="button"><u>A</u>nimations</button>
+      <button id="menu-assets" class="menu-item menu-btn" type="button">A<u>s</u>sets</button>
+      <button id="menu-help" class="menu-item menu-btn" type="button"><u>H</u>elp</button>
+    </nav>
+
+    <!-- Main Split Workspace: Sunken 3D Viewport + Docked Property Inspector -->
+    <div class="win98-workspace">
+      <main id="viewport-wrap" class="win98-viewport-frame">
+        <canvas id="viewport"></canvas>
+        <div id="studio-version" class="viewport-version-badge" title="Magic Studio 98 version">v1.2.0</div>
+      </main>
+
+      <aside class="panel win98-sidebar">
+        <!-- Classic Windows 98 Property Sheet Section Tabs -->
+        <div class="win98-tabs" role="tablist" aria-label="Studio sections">
+          <button id="tab-anim" class="win98-tab active" data-mode="anim" type="button" role="tab" aria-selected="true">Animations</button>
+          <button id="tab-assets" class="win98-tab" data-mode="assets" type="button" role="tab" aria-selected="false">Assets (Rocks)</button>
+        </div>
+
+        <div id="section-anim" class="section-panel">
+        <fieldset class="win98-group">
+          <legend>Character</legend>
+          <div class="mask-stack">
+            <button class="char-btn active" data-char="ch36" type="button">Ch36 (GLB)</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="win98-group">
+          <legend>Animations</legend>
+          <div id="spell-list" class="spell-list win98-listbox"></div>
+        </fieldset>
+
+        <fieldset class="win98-group">
+          <legend>Body Mask &amp; Layering</legend>
+          <div class="mask-stack">
+            <button class="mask-btn active" data-mask="full" type="button">Full Body</button>
+            <button class="mask-btn" data-mask="upper" type="button">Upper Body Only</button>
+            <button class="mask-btn" data-mask="combo" type="button">Combo: Walk Legs + Spell</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="win98-group">
+          <legend>Staff, Book &amp; Settings</legend>
+          <div class="toggle-grid">
+            <button id="btn-staff-hand" class="toggle-btn active" type="button">Staff: Right</button>
+            <button id="btn-book-hand" class="toggle-btn active" type="button">Book: Left</button>
+            <button id="btn-staff-vis" class="toggle-btn active" type="button">Prop: Auto</button>
+            <button id="btn-rootmotion" class="toggle-btn" type="button">Root Motion: OFF</button>
+            <button id="btn-skeleton" class="toggle-btn" type="button">Skeleton: OFF</button>
+            <button id="btn-vfx" class="toggle-btn active" type="button">Arcane VFX: ON</button>
+            <button id="btn-loop" class="toggle-btn active" type="button">Loop: ON</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="win98-group">
+          <legend>Limb Offsets</legend>
+          <div class="section-head">
+            <span class="mini-note">Offsets relative to root bone</span>
+            <button id="btn-reset-offsets" class="mini-btn" type="button">Reset</button>
+          </div>
+          <div class="slider-stack">
+            <div class="slider-row">
+              <label for="off-footSpreadX">Feet · Width <span id="val-footSpreadX">+0.00 m</span></label>
+              <input id="off-footSpreadX" class="offset-slider" data-key="footSpreadX" type="range" min="-0.12" max="0.18" step="0.01" value="0" />
+            </div>
+            <div class="slider-row">
+              <label for="off-footHeightY">Feet · Height <span id="val-footHeightY">+0.00 m</span></label>
+              <input id="off-footHeightY" class="offset-slider" data-key="footHeightY" type="range" min="-0.10" max="0.15" step="0.01" value="0" />
+            </div>
+            <div class="slider-row">
+              <label for="off-footOffsetZ">Feet · Forward/Back <span id="val-footOffsetZ">+0.00 m</span></label>
+              <input id="off-footOffsetZ" class="offset-slider" data-key="footOffsetZ" type="range" min="-0.15" max="0.15" step="0.01" value="0" />
+            </div>
+            <div class="slider-row">
+              <label for="off-handSpreadX">Hands · Spread <span id="val-handSpreadX">+0.00 m</span></label>
+              <input id="off-handSpreadX" class="offset-slider" data-key="handSpreadX" type="range" min="-0.12" max="0.20" step="0.01" value="0" />
+            </div>
+            <div class="slider-row">
+              <label for="off-handHeightY">Hands · Height <span id="val-handHeightY">+0.00 m</span></label>
+              <input id="off-handHeightY" class="offset-slider" data-key="handHeightY" type="range" min="-0.15" max="0.15" step="0.01" value="0" />
+            </div>
+            <div class="slider-row">
+              <label for="off-handReachZ">Hands · Forward/Back <span id="val-handReachZ">+0.00 m</span></label>
+              <input id="off-handReachZ" class="offset-slider" data-key="handReachZ" type="range" min="-0.15" max="0.15" step="0.01" value="0" />
+            </div>
+          </div>
+        </fieldset>
+        </div>
+
+        <div id="section-assets" class="section-panel hidden">
+          <fieldset class="win98-group">
+            <legend>Rocks &amp; Cliffs (Assets)</legend>
+            <div id="asset-list" class="spell-list win98-listbox"></div>
+          </fieldset>
+
+          <fieldset class="win98-group">
+            <legend>Material / Biome</legend>
+            <div id="biome-grid" class="biome-grid"></div>
+          </fieldset>
+
+          <fieldset class="win98-group">
+            <legend>Generation Parameters</legend>
+            <div class="seed-row">
+              <label for="asset-seed">Variant (Seed)</label>
+              <div class="seed-controls">
+                <input id="asset-seed" class="win98-input" type="number" min="1" max="99999" value="42" />
+                <button id="btn-seed-rand" class="mini-btn" type="button">Random</button>
+              </div>
+            </div>
+            <div class="slider-stack">
+              <div class="slider-row">
+                <label for="asset-scale">Scale <span id="val-asset-scale">1.00×</span></label>
+                <input id="asset-scale" type="range" min="0.4" max="2.0" step="0.05" value="1.0" />
+              </div>
+              <div class="slider-row">
+                <label for="asset-roughness">Roughness / Facets <span id="val-asset-roughness">0.55</span></label>
+                <input id="asset-roughness" type="range" min="0.1" max="1.0" step="0.05" value="0.55" />
+              </div>
+              <div class="slider-row">
+                <label for="asset-detail">Detail (Geometry) <span id="val-asset-detail">Stylized</span></label>
+                <input id="asset-detail" type="range" min="0" max="2" step="1" value="1" />
+              </div>
+              <div class="slider-row">
+                <label for="asset-cap">Moss / Snow Layer <span id="val-asset-cap">0.58</span></label>
+                <input id="asset-cap" type="range" min="0" max="1" step="0.05" value="0.58" />
+              </div>
+              <div class="slider-row">
+                <label for="asset-curvature">Edges (Curvature) <span id="val-asset-curvature">0.85</span></label>
+                <input id="asset-curvature" type="range" min="0" max="1" step="0.05" value="0.85" />
+              </div>
+              <div class="slider-row">
+                <label for="asset-tex-strength">Texture Paint / Relief <span id="val-asset-tex-strength">0.82</span></label>
+                <input id="asset-tex-strength" type="range" min="0" max="1" step="0.04" value="0.82" />
+              </div>
+              <div class="slider-row">
+                <label for="asset-normal-intensity">Normal Map Intensity <span id="val-asset-normal-intensity">0.85</span></label>
+                <input id="asset-normal-intensity" type="range" min="0" max="2" step="0.05" value="0.85" />
+              </div>
+              <div class="toggle-grid asset-toggles">
+                <button id="btn-normal-invert" class="toggle-btn" type="button">Invert Normal: OFF</button>
+                <button id="btn-normal-flipy" class="toggle-btn" type="button">Normal Y: OpenGL</button>
+              </div>
+              <div class="mask-stack asset-toggles">
+                <button id="btn-arcane-tex" class="toggle-btn active" type="button">Arcane Textures: ON</button>
+              </div>
+              <div class="slider-row">
+                <label for="asset-arcane-scale">Paint Scale (Arcane) <span id="val-asset-arcane-scale">0.55×</span></label>
+                <input id="asset-arcane-scale" type="range" min="0.2" max="1.6" step="0.05" value="0.55" />
+              </div>
+              <div class="slider-row smooth-row">
+                <label>UV Texture Resolution</label>
+                <div class="texsize-grid" role="group" aria-label="Texture resolution">
+                  <button class="texsize-btn" data-size="256" type="button">256</button>
+                  <button class="texsize-btn active" data-size="512" type="button">512</button>
+                  <button class="texsize-btn" data-size="1024" type="button">1K</button>
+                  <button class="texsize-btn" data-size="2048" type="button">2K</button>
+                </div>
+              </div>
+              <div class="slider-row smooth-row">
+                <label>Shading (Blender Style)</label>
+                <div class="smooth-grid" role="group" aria-label="Shading mode">
+                  <button class="smooth-btn" data-smooth="flat" type="button">Flat</button>
+                  <button class="smooth-btn active" data-smooth="auto" type="button">Auto</button>
+                  <button class="smooth-btn" data-smooth="smooth" type="button">Smooth</button>
+                </div>
+              </div>
+              <div class="slider-row">
+                <label for="asset-smooth-angle">Auto Smooth Angle <span id="val-asset-smooth-angle">52°</span></label>
+                <input id="asset-smooth-angle" type="range" min="0" max="180" step="1" value="52" />
+              </div>
+            </div>
+            <div class="toggle-grid asset-toggles">
+              <button id="btn-asset-wire" class="toggle-btn" type="button">Wireframe: OFF</button>
+              <button id="btn-asset-spin" class="toggle-btn" type="button">Turntable: OFF</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="win98-group">
+            <legend>Auto Seams &amp; UV Unwrap</legend>
+            <div class="slider-stack">
+              <div class="slider-row">
+                <label for="asset-uv-angle">Seam / UV Island Angle <span id="val-asset-uv-angle">66°</span></label>
+                <input id="asset-uv-angle" type="range" min="25" max="85" step="1" value="66" />
+              </div>
+              <div class="slider-row">
+                <label for="asset-uv-margin">Margin <span id="val-asset-uv-margin">0.018</span></label>
+                <input id="asset-uv-margin" type="range" min="0.004" max="0.05" step="0.002" value="0.018" />
+              </div>
+            </div>
+            <div class="mask-stack asset-toggles">
+              <button id="btn-show-seams" class="toggle-btn active" type="button">Auto Seams (3D): ON</button>
+            </div>
+            <div class="toggle-grid asset-toggles">
+              <button id="btn-uv-checker" class="toggle-btn" type="button">UV Checker: OFF</button>
+              <button id="btn-uv-preview" class="toggle-btn active" type="button">UV Preview: ON</button>
+            </div>
+            <div id="uv-preview-wrap" class="uv-preview-wrap">
+              <div class="uv-map-tabs" role="group" aria-label="Displayed texture map">
+                <button class="uvmap-btn active" data-map="albedo" type="button">Albedo</button>
+                <button class="uvmap-btn" data-map="normal" type="button">Normal</button>
+                <button class="uvmap-btn" data-map="roughness" type="button">Rough</button>
+                <button class="uvmap-btn" data-map="curvature" type="button">Curv</button>
+                <button class="uvmap-btn" data-map="uv" type="button">UV</button>
+              </div>
+              <canvas id="uv-preview" width="224" height="224"></canvas>
+              <div id="uv-stats" class="mini-note uv-stats">Islands: — · Seams: — · Coverage: —</div>
+              <div id="uv-density-stats" class="mini-note uv-stats">kᵢ = √(A₃D / A₂D) · TD: — px/m</div>
+              <button id="btn-export-pngs" class="secondary-btn uv-export-btn" type="button">Download PNG Maps (4×)</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <fieldset class="win98-group">
+          <legend>Camera</legend>
+          <div class="cam-grid">
+            <button class="cam-btn active" data-cam="threeQuarter" type="button">3/4 View</button>
+            <button class="cam-btn" data-cam="front" type="button">Front</button>
+            <button class="cam-btn" data-cam="side" type="button">Side</button>
+            <button id="btn-cam-extra" class="cam-btn" data-cam="hands" type="button">Hand Close-Up</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="win98-group">
+          <legend>Export (glTF 2.0)</legend>
+          <div class="export-stack">
+            <button id="btn-export-one" class="primary-btn" type="button">Export Current .glb</button>
+            <button id="btn-export-all" class="secondary-btn" type="button">Export Full Pack .glb</button>
+          </div>
+          <p id="export-status" class="status-text">Ready to export (GLTFExporter).</p>
+        </fieldset>
+      </aside>
+    </div>
+
+    <!-- Classic Docked Timeline Toolbar -->
+    <div class="timeline-bar win98-toolbar">
+      <button id="btn-play" class="play-btn" type="button" title="Play / Pause">⏸</button>
+      <div class="scrubber-wrap">
+        <input id="scrubber" type="range" min="0" max="1" step="0.001" value="0" />
+      </div>
+      <div class="speed-group">
+        <button class="speed-btn" data-speed="0.25" type="button">0.25×</button>
+        <button class="speed-btn" data-speed="0.5" type="button">0.5×</button>
+        <button class="speed-btn active" data-speed="1" type="button">1×</button>
+      </div>
+    </div>
+
+    <!-- Authentic Windows 98 Status Bar -->
+    <footer class="win98-statusbar">
+      <div id="rig-meta" class="status-pane status-rig">Loading Ch36 Mixamo GLB rig...</div>
+      <div id="time-readout" class="status-pane status-time">0.00s / 1.20s · Frame 0 / 36</div>
+      <div id="pose-readout" class="status-pane status-pose">Ready Stance</div>
+    </footer>
+  </div>
+
+  <!-- Windows 98 Help / About Modal -->
+  <div id="help-modal" class="win98-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-dialog-title">
+    <div class="win98-window win98-dialog">
+      <div class="win98-titlebar">
+        <div class="titlebar-left">
+          <span class="titlebar-icon" aria-hidden="true">◆</span>
+          <span id="help-dialog-title" class="dialog-title-text">About Magic Studio 98</span>
+        </div>
+        <div class="titlebar-controls">
+          <button id="btn-help-close" class="win98-cap-btn close" type="button" aria-label="Close">×</button>
+        </div>
+      </div>
+      <div class="win98-dialog-body">
+        <div class="help-banner">
+          <div class="help-badge-icon" aria-hidden="true">◆</div>
+          <div>
+            <h2>Magic Studio 98</h2>
+            <p>Stylized 3D Animation &amp; Procedural Rock Studio by DEXoART</p>
+          </div>
+        </div>
+        <fieldset class="win98-group">
+          <legend>Studio Information</legend>
+          <table class="win98-info-table">
+            <tbody>
+              <tr>
+                <th>Version</th>
+                <td><strong id="help-version">v1.2.0</strong></td>
+              </tr>
+              <tr>
+                <th>Studio / Author</th>
+                <td>DEXoART</td>
+              </tr>
+              <tr>
+                <th>License</th>
+                <td>
+                  <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC-BY 4.0</a>
+                  (Creative Commons Attribution 4.0)
+                </td>
+              </tr>
+              <tr>
+                <th>Contact</th>
+                <td>
+                  <div class="help-contact-cell">
+                    <a href="mailto:zbynekbal97@gmail.com">zbynekbal97@gmail.com</a>
+                    <button id="btn-copy-email" class="mini-btn" type="button">Copy</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th>Rig &amp; Animations</th>
+                <td>Ch36 (65 bones, 30 FPS) · 10 stylized clips (InPlace / RootMotion)</td>
+              </tr>
+              <tr>
+                <th>Export Formats</th>
+                <td>glTF 2.0 (.glb) · PBR Maps (.png: Albedo, Normal, Roughness, Curvature)</td>
+              </tr>
+              <tr>
+                <th>Viewport Controls</th>
+                <td>Left-Drag: Orbit · Right-Drag: Pan · Scroll: Zoom · F1: Help</td>
+              </tr>
+            </tbody>
+          </table>
+        </fieldset>
+        <div class="win98-dialog-footer">
+          <span class="mini-note">© DEXoART · Free to use &amp; export under CC-BY 4.0</span>
+          <button id="btn-help-ok" class="win98-ok-btn" type="button">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./src/dexoIntro.js?v=1.2.0"></script>
+  <script type="module" src="./src/app.js?v=1.2.0"></script>
+</body>
+</html>
