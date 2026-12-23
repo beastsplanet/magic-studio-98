@@ -14,7 +14,7 @@
   8. Stylized Death
   9. Solar Aegis
   10. Stylized Jump
-- **Procedural Stylized Rocks & Cliffs** (`Assets (Rocks)` tab) with 5 painterly Arcane biomes, Smart UV unwrap, Auto Seams, live Normal Map controls, and 4× PNG PBR map export (`Albedo`, `Normal`, `Roughness`, `Curvature`).
+- **Game Assets (Beta) — Procedural Stylized Rocks & Cliffs** (`Assets BETA` tab) with 5 painterly Arcane biomes, Smart UV unwrap, Auto Seams, live Normal Map controls, and 4× PNG PBR map export (`Albedo`, `Normal`, `Roughness`, `Curvature`).
 - **One-click glTF 2.0 Export** (`.glb` single clip or full pack).
 - **Zero-build PWA**: vendored Three.js modules under `vendor/three/`, offline-ready Service Worker (`sw.js`), `manifest.webmanifest`, and **DEXoART** splash intro.
 - **Deep links**: jump directly to any clip & frame (e.g. `?spell=09&frame=49` or `?spell=10&frame=11`); `?skipIntro=1` bypasses the intro.

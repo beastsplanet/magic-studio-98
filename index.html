@@ -9,15 +9,15 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=1.2.0" />
+  <link rel="stylesheet" href="./styles.css?v=1.2.1" />
   <script type="importmap">
     {
       "imports": {
-        "./src/arcaneFX.js": "./src/arcaneFX.js?v=1.2.0",
-        "./src/animations.js": "./src/animations.js?v=1.2.0",
-        "./src/casting.js": "./src/casting.js?v=1.2.0",
-        "./src/assets.js": "./src/assets.js?v=1.2.0",
-        "./src/characterLoader.js": "./src/characterLoader.js?v=1.2.0",
+        "./src/arcaneFX.js": "./src/arcaneFX.js?v=1.2.1",
+        "./src/animations.js": "./src/animations.js?v=1.2.1",
+        "./src/casting.js": "./src/casting.js?v=1.2.1",
+        "./src/assets.js": "./src/assets.js?v=1.2.1",
+        "./src/characterLoader.js": "./src/characterLoader.js?v=1.2.1",
         "three": "./vendor/three/build/three.module.js",
         "three/examples/jsm/": "./vendor/three/examples/jsm/"
       }
@@ -42,7 +42,7 @@
     <!-- Classic Menu Bar -->
     <nav class="win98-menubar" aria-label="Menu">
       <button id="menu-anim" class="menu-item menu-btn active" type="button"><u>A</u>nimations</button>
-      <button id="menu-assets" class="menu-item menu-btn" type="button">A<u>s</u>sets</button>
+      <button id="menu-assets" class="menu-item menu-btn" type="button">A<u>s</u>sets <span class="beta-badge">BETA</span></button>
       <button id="menu-help" class="menu-item menu-btn" type="button"><u>H</u>elp</button>
     </nav>
 
@@ -50,14 +50,14 @@
     <div class="win98-workspace">
       <main id="viewport-wrap" class="win98-viewport-frame">
         <canvas id="viewport"></canvas>
-        <div id="studio-version" class="viewport-version-badge" title="Magic Studio 98 version">v1.2.0</div>
+        <div id="studio-version" class="viewport-version-badge" title="Magic Studio 98 version">v1.2.1</div>
       </main>
 
       <aside class="panel win98-sidebar">
         <!-- Classic Windows 98 Property Sheet Section Tabs -->
         <div class="win98-tabs" role="tablist" aria-label="Studio sections">
           <button id="tab-anim" class="win98-tab active" data-mode="anim" type="button" role="tab" aria-selected="true">Animations</button>
-          <button id="tab-assets" class="win98-tab" data-mode="assets" type="button" role="tab" aria-selected="false">Assets (Rocks)</button>
+          <button id="tab-assets" class="win98-tab" data-mode="assets" type="button" role="tab" aria-selected="false">Assets <span class="beta-badge">BETA</span></button>
         </div>
 
         <div id="section-anim" class="section-panel">
@@ -131,8 +131,9 @@
         </div>
 
         <div id="section-assets" class="section-panel hidden">
+          <div class="beta-notice"><strong>BETA:</strong> Procedural Game Assets (Rocks &amp; Cliffs) are under active development.</div>
           <fieldset class="win98-group">
-            <legend>Rocks &amp; Cliffs (Assets)</legend>
+            <legend>Game Assets &middot; Rocks &amp; Cliffs (Beta)</legend>
             <div id="asset-list" class="spell-list win98-listbox"></div>
           </fieldset>
 
@@ -312,7 +313,7 @@
           <div class="help-badge-icon" aria-hidden="true">◆</div>
           <div>
             <h2>Magic Studio 98</h2>
-            <p>Stylized 3D Animation &amp; Procedural Rock Studio by DEXoART</p>
+            <p>Stylized 3D Animation &amp; Procedural Game Assets (Beta) by DEXoART</p>
           </div>
         </div>
         <fieldset class="win98-group">
@@ -321,7 +322,7 @@
             <tbody>
               <tr>
                 <th>Version</th>
-                <td><strong id="help-version">v1.2.0</strong></td>
+                <td><strong id="help-version">v1.2.1</strong></td>
               </tr>
               <tr>
                 <th>Studio / Author</th>
@@ -348,6 +349,10 @@
                 <td>Ch36 (65 bones, 30 FPS) · 10 stylized clips (InPlace / RootMotion)</td>
               </tr>
               <tr>
+                <th>Game Assets</th>
+                <td>Procedural Rocks &amp; Cliffs <strong>(Beta)</strong> · 9 presets · 5 biomes</td>
+              </tr>
+              <tr>
                 <th>Export Formats</th>
                 <td>glTF 2.0 (.glb) · PBR Maps (.png: Albedo, Normal, Roughness, Curvature)</td>
               </tr>
@@ -366,7 +371,7 @@
     </div>
   </div>
 
-  <script src="./src/dexoIntro.js?v=1.2.0"></script>
-  <script type="module" src="./src/app.js?v=1.2.0"></script>
+  <script src="./src/dexoIntro.js?v=1.2.1"></script>
+  <script type="module" src="./src/app.js?v=1.2.1"></script>
 </body>
 </html>

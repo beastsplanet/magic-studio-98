@@ -1,6 +1,6 @@
 {
   "name": "threejs_magicstudio",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Magic Studio 98 — Stylized 3D Spell Animation & Procedural Rock Asset Studio (DEXoART)",
   "main": "index.js",
   "scripts": {

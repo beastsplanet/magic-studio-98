@@ -7,7 +7,7 @@ import { loadCh36Character, enrichCharacterDescriptor, createArcaneStaff, create
 import { buildAllAnimations, DEFAULT_OFFSETS } from './animations.js';
 import { ASSET_SPECS, ROCK_BIOMES, DEFAULT_ASSET_PARAMS, buildStylizedAsset, disposeAssetGroup, preloadArcaneTextures, isArcaneTextureLoaded } from './assets.js';
 
-const STUDIO_VERSION = '1.2.0';
+const STUDIO_VERSION = '1.2.1';
 const canvas = document.getElementById('viewport');
 const studioVersionEl = document.getElementById('studio-version');
 if (studioVersionEl) studioVersionEl.textContent = `v${STUDIO_VERSION}`;
@@ -617,7 +617,7 @@ function updateAssetStatusBar() {
   if (studioMode !== 'assets' || !activeAssetResult) return;
   const { spec, stats } = activeAssetResult;
   const biome = ROCK_BIOMES[assetParams.biome] || ROCK_BIOMES.moss;
-  rigMetaEl.textContent = `${spec.label} · ${stats.tris} tris · ${stats.verts} verts`;
+  rigMetaEl.textContent = `${spec.label} [BETA] · ${stats.tris} tris · ${stats.verts} verts`;
   timeReadout.textContent = `${stats.size[0].toFixed(2)}×${stats.size[1].toFixed(2)}×${stats.size[2].toFixed(2)} m`;
   const shLabel = assetParams.smoothMode === 'auto'
     ? `Auto ${Math.round(assetParams.smoothAngle)}°`
